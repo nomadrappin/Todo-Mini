@@ -1,7 +1,9 @@
 // Todo app state
 let todos = [];
+let workSessions = [];
 let currentFilter = 'all';
 let currentPriority = 'medium'; // Default priority
+let currentSessionId = null; // null = no session filter
 
 // DOM elements
 const todoInput = document.getElementById('todoInput');
@@ -11,6 +13,9 @@ const todoCount = document.getElementById('todoCount');
 const clearCompletedBtn = document.getElementById('clearCompleted');
 const filterButtons = document.querySelectorAll('.filter-btn');
 const priorityButtons = document.querySelectorAll('.priority-btn');
+const sessionInput = document.getElementById('sessionInput');
+const createSessionBtn = document.getElementById('createSessionBtn');
+const sessionList = document.getElementById('sessionList');
 
 // Load todos from localStorage
 function loadTodos() {
@@ -20,16 +25,35 @@ function loadTodos() {
         // Ensure all todos have priority (for backward compatibility)
         todos = todos.map(todo => ({
             ...todo,
-            priority: todo.priority || 'medium'
+            priority: todo.priority || 'medium',
+            sessionId: todo.sessionId || null
         }));
     }
     renderTodos();
+}
+
+// Load work sessions from localStorage
+function loadSessions() {
+    const storedSessions = localStorage.getItem('workSessions');
+    if (storedSessions) {
+        workSessions = JSON.parse(storedSessions);
+    } else {
+        // Create a default session if none exist
+        workSessions = [];
+    }
+    renderSessions();
 }
 
 // Save todos to localStorage
 function saveTodos() {
     localStorage.setItem('todos', JSON.stringify(todos));
     renderTodos();
+}
+
+// Save work sessions to localStorage
+function saveSessions() {
+    localStorage.setItem('workSessions', JSON.stringify(workSessions));
+    renderSessions();
 }
 
 // Add new todo
@@ -43,12 +67,85 @@ function addTodo() {
         id: Date.now(),
         text: text,
         completed: false,
-        priority: currentPriority
+        priority: currentPriority,
+        sessionId: currentSessionId
     };
     
     todos.push(todo);
     todoInput.value = '';
     saveTodos();
+}
+
+// Create new work session
+function createSession() {
+    const name = sessionInput.value.trim();
+    if (name === '') {
+        return;
+    }
+    
+    const session = {
+        id: Date.now(),
+        name: name,
+        createdAt: new Date().toISOString()
+    };
+    
+    workSessions.push(session);
+    sessionInput.value = '';
+    saveSessions();
+    // Set as current session
+    selectSession(session.id);
+}
+
+// Delete work session
+function deleteSession(id) {
+    // Remove session from todos
+    todos = todos.filter(todo => todo.sessionId !== id);
+    // Remove session
+    workSessions = workSessions.filter(session => session.id !== id);
+    // If deleted session was current, clear selection
+    if (currentSessionId === id) {
+        currentSessionId = null;
+    }
+    saveSessions();
+    saveTodos();
+}
+
+// Select work session (filter by session)
+function selectSession(id) {
+    currentSessionId = id;
+    renderSessions();
+    renderTodos();
+}
+
+// Clear session filter (show all tasks)
+function clearSessionFilter() {
+    currentSessionId = null;
+    renderSessions();
+    renderTodos();
+}
+
+// Assign task to session
+function assignTaskToSession(taskId, sessionId) {
+    todos = todos.map(todo => 
+        todo.id === taskId ? { ...todo, sessionId: sessionId || null } : todo
+    );
+    saveTodos();
+}
+
+// Render work sessions
+function renderSessions() {
+    sessionList.innerHTML = `
+        <div class="session-item ${currentSessionId === null ? 'active' : ''}" onclick="clearSessionFilter()">
+            <span>ALL</span>
+        </div>
+        ${workSessions.length === 0 ? '<div class="no-sessions">No sessions</div>' : ''}
+        ${workSessions.map(session => `
+            <div class="session-item ${currentSessionId === session.id ? 'active' : ''}" onclick="selectSession(${session.id})">
+                <span>${escapeHtml(session.name)}</span>
+                <button class="session-delete-btn" onclick="event.stopPropagation(); deleteSession(${session.id})">×</button>
+            </div>
+        `).join('')}
+    `;
 }
 
 // Set priority for new tasks
@@ -132,15 +229,23 @@ function filterTodos(filter) {
 // Get filtered todos
 function getFilteredTodos() {
     let filtered = todos;
+    
+    // Filter by session
+    if (currentSessionId !== null) {
+        filtered = filtered.filter(todo => todo.sessionId === currentSessionId);
+    }
+    
+    // Filter by status
     switch (currentFilter) {
         case 'active':
-            filtered = todos.filter(todo => !todo.completed);
+            filtered = filtered.filter(todo => !todo.completed);
             break;
         case 'completed':
-            filtered = todos.filter(todo => todo.completed);
+            filtered = filtered.filter(todo => todo.completed);
             break;
         default:
-            filtered = todos;
+            // Keep all
+            break;
     }
     // Sort by priority
     return sortTodosByPriority(filtered);
@@ -165,6 +270,7 @@ function renderTodos() {
     } else {
         todoList.innerHTML = filteredTodos.map(todo => {
             const priority = todo.priority || 'medium';
+            const sessionName = todo.sessionId ? workSessions.find(s => s.id === todo.sessionId)?.name || 'Unknown' : null;
             return `
             <li class="todo-item ${todo.completed ? 'completed' : ''} priority-${priority}">
                 <input 
@@ -175,12 +281,22 @@ function renderTodos() {
                 >
                 <div class="priority-indicator priority-indicator-${priority}"></div>
                 <span class="todo-text">${escapeHtml(todo.text)}</span>
-                <div class="priority-selector">
-                    <select class="priority-select" onchange="changePriority(${todo.id}, this.value)">
-                        <option value="high" ${priority === 'high' ? 'selected' : ''}>HIGH</option>
-                        <option value="medium" ${priority === 'medium' ? 'selected' : ''}>MED</option>
-                        <option value="low" ${priority === 'low' ? 'selected' : ''}>LOW</option>
-                    </select>
+                <div class="task-controls">
+                    <div class="priority-selector">
+                        <select class="priority-select" onchange="changePriority(${todo.id}, this.value)">
+                            <option value="high" ${priority === 'high' ? 'selected' : ''}>HIGH</option>
+                            <option value="medium" ${priority === 'medium' ? 'selected' : ''}>MED</option>
+                            <option value="low" ${priority === 'low' ? 'selected' : ''}>LOW</option>
+                        </select>
+                    </div>
+                    <div class="session-selector">
+                        <select class="session-select" onchange="assignTaskToSession(${todo.id}, this.value ? parseInt(this.value) : null)">
+                            <option value="">NO SESSION</option>
+                            ${workSessions.map(session => `
+                                <option value="${session.id}" ${todo.sessionId === session.id ? 'selected' : ''}>${escapeHtml(session.name)}</option>
+                            `).join('')}
+                        </select>
+                    </div>
                 </div>
                 <button class="delete-btn" onclick="deleteTodo(${todo.id})">×</button>
             </li>
@@ -223,11 +339,24 @@ priorityButtons.forEach(btn => {
     });
 });
 
+createSessionBtn.addEventListener('click', createSession);
+
+sessionInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        createSession();
+    }
+});
+
 // Make functions available globally for inline handlers
 window.toggleTodo = toggleTodo;
 window.deleteTodo = deleteTodo;
 window.changePriority = changePriority;
+window.selectSession = selectSession;
+window.deleteSession = deleteSession;
+window.clearSessionFilter = clearSessionFilter;
+window.assignTaskToSession = assignTaskToSession;
 
 // Initialize app
+loadSessions();
 loadTodos();
 

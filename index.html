@@ -36,6 +36,22 @@
             </div>
         </div>
         
+        <div class="session-section">
+            <div class="session-header">
+                <span class="session-label">SESSION:</span>
+                <div class="session-input-group">
+                    <input 
+                        type="text" 
+                        id="sessionInput" 
+                        placeholder="New session"
+                        autocomplete="off"
+                    >
+                    <button id="createSessionBtn" class="session-add-btn">+</button>
+                </div>
+            </div>
+            <div id="sessionList" class="session-list"></div>
+        </div>
+        
         <div class="filter-section">
             <button class="filter-btn active" data-filter="all">ALL</button>
             <button class="filter-btn" data-filter="active">ACTIVE</button>
