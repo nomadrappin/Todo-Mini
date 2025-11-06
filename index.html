@@ -7,64 +7,113 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <div class="bauhaus-shapes">
-                <div class="shape shape-red"></div>
-                <div class="shape shape-yellow"></div>
-                <div class="shape shape-blue"></div>
-            </div>
-            <h1>TODO</h1>
-        </header>
-        
-        <div class="todo-input-section">
-            <input 
-                type="text" 
-                id="todoInput" 
-                placeholder="Add task"
-                autocomplete="off"
-            >
-            <button id="addBtn" class="add-btn">+</button>
-        </div>
-        
-        <div class="priority-section">
-            <span class="priority-label">PRIORITY:</span>
-            <div class="priority-buttons">
-                <button class="priority-btn active" data-priority="high">HIGH</button>
-                <button class="priority-btn" data-priority="medium">MED</button>
-                <button class="priority-btn" data-priority="low">LOW</button>
-            </div>
-        </div>
-        
-        <div class="session-section">
-            <div class="session-header">
-                <span class="session-label">SESSION:</span>
-                <div class="session-input-group">
+    <div class="app-container">
+        <!-- Home Tab -->
+        <div class="tab-content active" id="home-tab">
+            <div class="home-container">
+                <header>
+                    <div class="bauhaus-shapes">
+                        <div class="shape shape-red"></div>
+                        <div class="shape shape-yellow"></div>
+                        <div class="shape shape-blue"></div>
+                    </div>
+                    <h1>TODO</h1>
+                </header>
+                
+                <div class="priority-section">
+                    <span class="priority-label">PRIORITY:</span>
+                    <div class="priority-buttons">
+                        <button class="priority-btn active" data-priority="high">HIGH</button>
+                        <button class="priority-btn" data-priority="medium">MED</button>
+                        <button class="priority-btn" data-priority="low">LOW</button>
+                    </div>
+                </div>
+                
+                <div class="todo-input-section">
                     <input 
                         type="text" 
-                        id="sessionInput" 
-                        placeholder="New session"
+                        id="todoInput" 
+                        placeholder="Add task"
                         autocomplete="off"
                     >
-                    <button id="createSessionBtn" class="session-add-btn">+</button>
+                    <button id="addBtn" class="add-btn">+</button>
                 </div>
             </div>
-            <div id="sessionList" class="session-list"></div>
         </div>
         
-        <div class="filter-section">
-            <button class="filter-btn active" data-filter="all">ALL</button>
-            <button class="filter-btn" data-filter="active">ACTIVE</button>
-            <button class="filter-btn" data-filter="completed">DONE</button>
+        <!-- Work Sessions Tab -->
+        <div class="tab-content" id="sessions-tab">
+            <div class="sessions-container">
+                <header>
+                    <div class="bauhaus-shapes">
+                        <div class="shape shape-red"></div>
+                        <div class="shape shape-yellow"></div>
+                        <div class="shape shape-blue"></div>
+                    </div>
+                    <h1>WORK SESSIONS</h1>
+                </header>
+                
+                <div class="session-section">
+                    <div class="session-header">
+                        <span class="session-label">SESSION:</span>
+                        <div class="session-input-group">
+                            <input 
+                                type="text" 
+                                id="sessionInput" 
+                                placeholder="New session"
+                                autocomplete="off"
+                            >
+                            <button id="createSessionBtn" class="session-add-btn">+</button>
+                        </div>
+                    </div>
+                    <div id="sessionList" class="session-list"></div>
+                </div>
+            </div>
         </div>
         
-        <ul id="todoList" class="todo-list"></ul>
-        
-        <div class="footer">
-            <span id="todoCount">0</span>
-            <button id="clearCompleted" class="clear-btn">CLEAR</button>
+        <!-- Tasks Tab -->
+        <div class="tab-content" id="tasks-tab">
+            <div class="tasks-container">
+                <header>
+                    <div class="bauhaus-shapes">
+                        <div class="shape shape-red"></div>
+                        <div class="shape shape-yellow"></div>
+                        <div class="shape shape-blue"></div>
+                    </div>
+                    <h1>TASKS</h1>
+                </header>
+                
+                <div class="filter-section">
+                    <button class="filter-btn active" data-filter="all">ALL</button>
+                    <button class="filter-btn" data-filter="active">ACTIVE</button>
+                    <button class="filter-btn" data-filter="completed">DONE</button>
+                </div>
+                
+                <ul id="todoList" class="todo-list"></ul>
+                
+                <div class="footer">
+                    <span id="todoCount">0</span>
+                    <button id="clearCompleted" class="clear-btn">CLEAR</button>
+                </div>
+            </div>
         </div>
     </div>
+    
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-tab active" data-tab="home-tab">
+            <span class="nav-icon"><span class="icon-circle">●</span></span>
+            <span class="nav-label">HOME</span>
+        </button>
+        <button class="nav-tab" data-tab="sessions-tab">
+            <span class="nav-icon"><span class="icon-square">■</span></span>
+            <span class="nav-label">SESSIONS</span>
+        </button>
+        <button class="nav-tab" data-tab="tasks-tab">
+            <span class="nav-icon"><span class="icon-check">✓</span></span>
+            <span class="nav-label">TASKS</span>
+        </button>
+    </nav>
     
     <script src="script.js"></script>
 </body>

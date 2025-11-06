@@ -23,26 +23,53 @@ body {
     background: var(--bauhaus-white);
     color: var(--bauhaus-black);
     min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 40px 20px;
+    margin: 0;
+    padding: 0;
     line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
 }
 
-.container {
-    background: var(--bauhaus-white);
-    border: 4px solid var(--bauhaus-black);
+.app-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    padding-bottom: 80px; /* Space for bottom nav */
+    position: relative;
+}
+
+.tab-content {
+    display: none;
+    flex: 1;
+    width: 100%;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.tab-content.active {
+    display: flex;
+    flex-direction: column;
+}
+
+.home-container,
+.sessions-container,
+.tasks-container {
     width: 100%;
     max-width: 500px;
-    padding: 60px 40px;
-    position: relative;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Bauhaus geometric shapes header */
 header {
-    margin-bottom: 50px;
+    margin-bottom: 40px;
     text-align: center;
+    padding-top: 20px;
 }
 
 .bauhaus-shapes {
@@ -83,7 +110,7 @@ header h1 {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0;
-    margin-bottom: 20px;
+    margin-top: 40px;
     border: 3px solid var(--bauhaus-black);
 }
 
@@ -92,7 +119,7 @@ header h1 {
     display: flex;
     align-items: center;
     gap: 15px;
-    margin-bottom: 40px;
+    margin-bottom: 0;
     padding: 15px;
     border: 3px solid var(--bauhaus-black);
     background: var(--gray-light);
@@ -152,8 +179,9 @@ header h1 {
 
 /* Session section */
 .session-section {
-    margin-bottom: 40px;
+    margin-bottom: 0;
     border: 3px solid var(--bauhaus-black);
+    margin-top: 20px;
 }
 
 .session-header {
@@ -664,11 +692,96 @@ header h1 {
     background: var(--gray-dark);
 }
 
+/* Bottom Navigation */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    background: var(--bauhaus-white);
+    border-top: 3px solid var(--bauhaus-black);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    z-index: 1000;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.nav-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 8px;
+    background: var(--bauhaus-white);
+    border: none;
+    border-right: 2px solid var(--bauhaus-black);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    gap: 4px;
+}
+
+.nav-tab:last-child {
+    border-right: none;
+}
+
+.nav-tab:hover {
+    background: var(--gray-light);
+}
+
+.nav-tab.active {
+    background: var(--bauhaus-black);
+    color: var(--bauhaus-white);
+}
+
+.nav-tab.active:hover {
+    background: var(--bauhaus-blue);
+}
+
+.nav-icon {
+    font-size: 1.4rem;
+    line-height: 1;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+}
+
+.icon-circle,
+.icon-square,
+.icon-check {
+    display: block;
+}
+
+.nav-tab.active .nav-icon {
+    color: var(--bauhaus-white);
+}
+
+.nav-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--bauhaus-black);
+}
+
+.nav-tab.active .nav-label {
+    color: var(--bauhaus-white);
+}
+
 /* Responsive */
 @media (max-width: 600px) {
-    .container {
-        padding: 40px 25px;
-        border-width: 3px;
+    .app-container {
+        padding-bottom: 70px;
+    }
+    
+    .tab-content {
+        padding: 15px;
     }
     
     header h1 {
